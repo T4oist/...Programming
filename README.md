@@ -40,47 +40,16 @@
 
 ## 快速启动
 
-### 1. 初始化数据库
+1. 启动后端（窗口一）
+   Set-Location "D:\IntelliJ IDEA 2026.2.3\...Programming\backend"
+   .\mvnw.cmd spring-boot:run
+2. 构建并启动前端预览（窗口二）
+   Set-Location "D:\IntelliJ IDEA 2026.2.3\...Programming\frontend"
+   npm run build
+   npm run preview
+3. 启动公网隧道（窗口三）
+   & "$env:LOCALAPPDATA\cloudflared\cloudflared.exe" tunnel --url http://127.0.0.1:4173 --protocol http2 --no-autoupdate
 
-```bash
-mysql -u root -p < backend/src/main/resources/db/schema.sql
-mysql -u root -p < backend/src/main/resources/db/data.sql
-```
-
-> 也可在脚本前手动加 `DROP DATABASE IF EXISTS activity_system;`（schema.sql 已含）。
-> 初始管理员账号：`admin / admin123`。
-
-### 2. 配置本地私密信息
-
-```bash
-cd backend
-cp application-local.yml.example application-local.yml
-# 编辑 application-local.yml，填入本机 MySQL 密码；如需局域网访问，改 public-base-url 为本机 IP
-```
-
-> `application-local.yml` 已被 Git 忽略且不会打包进 jar，密钥/密码不会泄露到仓库。
-> 也可不建该文件，直接设环境变量 `DB_PASSWORD`、`JWT_SECRET`、`QR_SECRET`、`PUBLIC_BASE_URL`。
-
-### 3. 启动后端（默认 8080 端口）
-
-```bash
-cd backend
-./mvnw spring-boot:run      # 无需本机安装 Maven，wrapper 会自动下载
-# Windows 用 mvnw.cmd spring-boot:run
-```
-
-### 4. 启动前端（默认 5173 端口，已配置代理到 8080）
-
-```bash
-cd frontend
-npm ci                       # 用 lock 文件安装，保证版本可复现
-npm run dev
-```
-
-浏览器访问 <http://localhost:5173>：
-- 管理端：`/login` 登录后进入活动管理；
-- 公开宣传页（免登录）：`/a/{activityId}`，报名页 `/a/{activityId}/signup`；
-- 现场签到页：`/checkin/{activityId}`，动态签到码展示页（管理端）`/admin/checkin/{activityId}`。
 
 ## 核心业务规则
 
