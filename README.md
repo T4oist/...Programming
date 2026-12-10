@@ -1080,6 +1080,7 @@ activity:
 
 ### 5. 常见问题
 
+- **一键启动提示「未能自动获取公网隧道地址」，日志里有 `quick tunnel provisioning failed with status 429`**：这是 Cloudflare 对临时隧道创建频率的限流（同一公网 IP 短时间内创建过多）。不要连续重试，频繁重试会延长限流时间；一般等待 30–60 分钟后再运行 `一键启动.bat tunnel`，或更换网络（如手机热点）后重试。需要长期稳定地址请改用命名隧道。
 - **打开隧道地址提示 `Blocked request. This host is not allowed.`**：确认 `vite.config.js` 的 `allowedHosts` 包含 `.trycloudflare.com`，并重启 `npm run dev`。
 - **二维码扫出来还是局域网地址**：`public-base-url` 没改，或者后端没重启。
 - **不想每次改地址**：临时隧道域名每次启动都变。如果经常演示，可以改用 Cloudflare 命名隧道（需要账号和域名），或 frp/ngrok 的固定域名方案。

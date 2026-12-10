@@ -77,24 +77,38 @@ del /f /q "%TEMP%\%TUNNEL_LOG_NAME%" >nul 2>&1
 del /f /q "%TUNNEL_URL_FILE%" >nul 2>&1
 
 echo [隧道] 正在建立公网隧道（约 5-20 秒），请稍候...
-start "活动系统 - 公网隧道" /D "%TEMP%" cmd /k "echo 公网隧道运行中，关闭本窗口即断开。 & cloudflared tunnel --url http://localhost:5173 --loglevel info > %TUNNEL_LOG_NAME% 2>&1"
+start "活动系统 - 公网隧道" /D "%TEMP%" cmd /k "echo 公网隧道运行中，关闭本窗口即断开。 & cloudflared tunnel --url http://localhost:5173 --loglevel info > %TUNNEL_LOG_NAME% 2>&1 & echo. & echo cloudflared 已退出，若未取得公网地址请查看日志：%TEMP%\%TUNNEL_LOG_NAME%"
 set "TUNNEL_STARTED=1"
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; $p=Join-Path $env:TEMP 'activity-tunnel-%RUN_ID%.log'; $deadline=(Get-Date).AddSeconds(60); $url=''; while((Get-Date) -lt $deadline){ if(Test-Path -LiteralPath $p){ $text=Get-Content -LiteralPath $p -Raw -ErrorAction SilentlyContinue; if($text){ $m=[regex]::Match($text,'https://[a-z0-9-]+\.trycloudflare\.com'); if($m.Success){ $url=$m.Value; break } } }; Start-Sleep -Milliseconds 500 }; if($url){ Write-Output $url } else { Write-Output 'TIMEOUT' }" > "%TUNNEL_URL_FILE%"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue'; $p=Join-Path $env:TEMP 'activity-tunnel-%RUN_ID%.log'; $deadline=(Get-Date).AddSeconds(60); $out=''; while((Get-Date) -lt $deadline){ if(Test-Path -LiteralPath $p){ $text=Get-Content -LiteralPath $p -Raw -ErrorAction SilentlyContinue; if($text){ $m=[regex]::Match($text,'https://[a-z0-9-]+\.trycloudflare\.com'); if($m.Success){ $out=$m.Value; break }; $f=[regex]::Match($text,'quick tunnel provisioning failed with status (\d+)'); if($f.Success){ if($f.Groups[1].Value -eq '429'){ $out='RATE_LIMIT' } else { $out='FAILED' }; break }; if($text -match 'quick tunnel provisioning failed'){ $out='FAILED'; break }; if(-not (Get-Process cloudflared -ErrorAction SilentlyContinue)){ $out='FAILED'; break } } }; Start-Sleep -Milliseconds 500 }; if(-not $out){ $out='TIMEOUT' }; Write-Output $out" > "%TUNNEL_URL_FILE%"
 
-set /p TUNNEL_URL=<"%TUNNEL_URL_FILE%"
+set /p TUNNEL_RESULT=<"%TUNNEL_URL_FILE%"
 del /f /q "%TUNNEL_URL_FILE%" >nul 2>&1
-if not defined TUNNEL_URL goto tunnel_failed
-if /I "%TUNNEL_URL%"=="TIMEOUT" goto tunnel_failed
-if /I not "%TUNNEL_URL:~0,8%"=="https://" goto tunnel_failed
+if not defined TUNNEL_RESULT goto tunnel_failed
+if /I "%TUNNEL_RESULT%"=="TIMEOUT" goto tunnel_failed
+if /I "%TUNNEL_RESULT%"=="RATE_LIMIT" goto tunnel_rate_limited
+if /I "%TUNNEL_RESULT%"=="FAILED" goto tunnel_failed
+if /I not "%TUNNEL_RESULT:~0,8%"=="https://" goto tunnel_failed
 
+set "TUNNEL_URL=%TUNNEL_RESULT%"
 set "PUBLIC_BASE_URL=%TUNNEL_URL%"
 set "ACTIVITY_CHECKIN_PUBLIC_BASE_URL=%TUNNEL_URL%"
 echo [隧道] 公网地址：%TUNNEL_URL%
 goto start_backend
 
+:tunnel_rate_limited
+set "TUNNEL_URL="
+set "TUNNEL_FAIL_REASON=Cloudflare 临时隧道限流（429），请等待 30-60 分钟后重试"
+echo [警告] Cloudflare 临时隧道被限流（HTTP 429 Too Many Requests）。
+echo        同一网络短时间内创建临时隧道过多时会触发，通常需等待 30-60 分钟。
+echo        请勿反复重试：频繁重试会延长限流时间。稍后可重新运行：一键启动.bat tunnel
+echo        如需立刻演示，可换用其他网络（如手机热点）后重试。
+echo        隧道日志：%TEMP%\%TUNNEL_LOG_NAME%
+goto start_backend
+
 :tunnel_failed
 set "TUNNEL_URL="
+set "TUNNEL_FAIL_REASON=未能获取隧道地址，请查看上方日志路径"
 echo [警告] 未能自动获取公网隧道地址（可能网络受限或 cloudflared 启动失败）。
 echo        本次按本地模式启动；可查看隧道窗口或日志：
 echo        %TEMP%\%TUNNEL_LOG_NAME%
@@ -117,7 +131,7 @@ goto start_frontend
 
 :backend_running
 echo [1/2] 8080 端口已在监听，跳过启动后端（可能已在运行）。
-if defined TUNNEL_URL echo [警告] 后端未重启，隧道地址不会用于二维码/分享链接；如需生效，请关闭旧后端窗口后重新运行本脚本。
+if defined TUNNEL_URL echo [提示] 后端已在运行，无需重启：二维码/分享链接会按浏览器当前打开的地址自动生成。
 
 rem ---------- 5. 启动前端 ----------
 :start_frontend
@@ -181,7 +195,7 @@ echo ------------------------------------------------------------
 echo   前端页面：http://localhost:5173
 echo   后端接口：http://localhost:8080
 if defined TUNNEL_URL echo   公网地址：%TUNNEL_URL%
-if defined TUNNEL_STARTED if not defined TUNNEL_URL echo   公网隧道：已启动但未获取到地址，请查看隧道窗口日志
+if defined TUNNEL_STARTED if not defined TUNNEL_URL echo   公网隧道未就绪：%TUNNEL_FAIL_REASON%
 echo   管理员账号：admin / admin123
 echo.
 if defined TUNNEL_STARTED goto stop_hint_tunnel
