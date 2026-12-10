@@ -21,15 +21,20 @@ logs/
 .DS_Store
 Thumbs.db
 
-# 本地环境配置（含个人数据库密码／密钥，绝不提交）
+# 旧版本地配置文件（若本机仍残留，绝不提交；新版统一用根目录 .env）
 backend/application-local.yml
 backend/src/main/resources/application-local.yml
 **/application-local.yml
-!**/application-local.yml.example
+
+# dotenv 环境变量文件（含真实密钥，绝不提交；.env.example 模板除外）
+.env
+.env.*
+!.env.example
+**/.env.local
 
 # 演示文稿生成工具的中间缓存
-验收演示文稿/.cache/
-验收演示文稿/.slidep/
+**/.cache/
+**/.slidep/
 
 # 临时文件
 *.tmp

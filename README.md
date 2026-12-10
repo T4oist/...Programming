@@ -93,12 +93,21 @@
 ```text
 .                                   # 项目根目录
 ├── README.md                       # 你正在看的说明书
+├── .env.example                    # 环境变量模板：换机器/部署时照着填（数据库、密钥、地址）
 ├── .gitignore                      # 忽略本地私密配置、构建产物等
+├── scripts/                        # 一键启动脚本（统一放这里，根目录保持清爽）
+│   ├── run.sh                      # macOS / Linux / Git Bash
+│   ├── run.bat                     # Windows 双击入口（转发参数给 run.ps1）
+│   └── run.ps1                     # Windows 启动核心：读取根目录 .env 并启动前后端（ASCII 编码）
+├── docs/                           # 文档与交付物
+│   ├── diagrams/                   # 架构图、ER 图、模块图、界面草图
+│   ├── requirements/               # 实训题目及要求
+│   ├── report/                     # 程序设计综合实训报告
+│   └── presentation/               # 验收演示文稿（PPT 源文件与成品）
 │
 ├── backend/                        # 后端：Java / Spring Boot
 │   ├── pom.xml                     # Maven 依赖清单（后端需要哪些库）
 │   ├── mvnw / mvnw.cmd             # Maven 包装器：不用单独安装 Maven
-│   ├── application-local.yml.example  # 本地私密配置模板
 │   └── src/main/
 │       ├── java/com/xidian/activity/
 │       │   ├── ActivitySystemApplication.java  # 后端启动入口
@@ -176,15 +185,16 @@ backend/src/test/java/com/xidian/activity/
 
 下面命令默认你已经在项目根目录。
 
-> **Windows 一键启动**：完成下面第 1、2 步（初始化数据库 + 填写 `backend/application-local.yml`）后，以后每次开发可直接双击项目根目录的 **`一键启动.bat`**。脚本会自动检查 Java / Node.js / MySQL 环境，分别启动后端和前端，服务就绪后自动打开浏览器；启动时会询问是否开启公网隧道（选 `N` 即本地运行，也可用 `一键启动.bat local` / `一键启动.bat tunnel` 跳过询问）。停止时关闭对应的服务窗口即可。
+> **Windows 一键启动**：完成下面的数据库初始化和 `.env` 配置后，以后每次开发直接双击 `scripts\run.bat`（或执行 `scripts\run.bat -DryRun` 自检）。脚本会自动加载根目录 `.env`、检查前端依赖并分别启动后端和前端；关闭对应窗口即停止服务。macOS / Linux / Git Bash 用 `./scripts/run.sh`。
 
 ### 1. 初始化数据库
 
 建表脚本会删除同名数据库后重建，请确认本地没有重要数据：
 
 ```bash
-mysql -u root -p < backend/src/main/resources/db/schema.sql
-mysql -u root -p < backend/src/main/resources/db/data.sql
+# 必须加 --default-character-set=utf8mb4，否则中文姓名可能报 Data too long
+mysql --default-character-set=utf8mb4 -u root -p < backend/src/main/resources/db/schema.sql
+mysql --default-character-set=utf8mb4 -u root -p < backend/src/main/resources/db/data.sql
 ```
 
 如果你用图形化工具，也可以手动打开这两个文件执行：
@@ -203,33 +213,50 @@ mysql -u root -p < backend/src/main/resources/db/data.sql
 
 > `data.sql` 里的示例活动时间是写死的，时间可能已经过期。演示时建议新建活动，把开始时间、结束时间、报名截止时间设成未来时间。
 
-### 2. 填写本地私密配置
+### 2. 填写配置（统一用 .env，推荐一键启动）
 
-复制模板：
+本项目**只通过项目根目录的 `.env` 文件配置**，前后端共用同一份，不再使用其他配置方式。
 
-Windows PowerShell：
-
-```powershell
-copy backend\application-local.yml.example backend\application-local.yml
-```
-
-macOS / Linux：
+**最简单：直接一键启动**（推荐）。在项目根目录执行：
 
 ```bash
-cp backend/application-local.yml.example backend/application-local.yml
+# macOS / Linux / Git Bash
+./scripts/run.sh
 ```
 
-编辑 `backend/application-local.yml`，至少填写数据库密码：
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/activity_system?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
-    username: root
-    password: 你的MySQL密码
+```bat
+:: Windows：双击 scripts\run.bat，或在 cmd 中执行
+scripts\run.bat
 ```
 
-这个文件已被 `.gitignore` 忽略，不会被提交到仓库，也不会打进 jar。
+脚本会自动完成：若没有 `.env` 则从 `.env.example` 生成并提示填写 → 加载环境变量 → 检查并安装前端依赖 → 同时启动后端（端口由 `SERVER_PORT` 决定，默认 8080）和前端（5173）。首次运行按提示编辑 `.env` 后重新执行即可。
+
+- 后端端口由 `.env` 的 `SERVER_PORT` 控制，默认 8080；如果 8080 被其他软件占用（例如 Steam 的远程调试），改成 8081，并把 `VITE_API_TARGET` 改成 `http://localhost:8081`。本机当前已设为 8081。
+- Windows 下 `scripts\run.bat` 只是启动器，绕过 PowerShell 执行策略后调用同目录的 `run.ps1`（真正干活的脚本）；若双击一闪而过，可在 cmd 里执行 `scripts\run.bat` 看报错。
+- 只想自检配置是否正确、不启动服务：Windows 执行 `scripts\run.bat -DryRun`（macOS/Linux 暂无该开关），会打印各变量解析结果（密钥只显示前 12 位）。
+- 关闭对应窗口即停止该服务；数据库需提前就绪。
+
+**手动方式**：先复制模板并填写，再分别启动前后端。
+
+```bash
+cp .env.example .env        # Windows: copy .env.example .env
+# 编辑 .env，改好 DB_PASSWORD、JWT_SECRET、QR_SECRET、PUBLIC_BASE_URL、SERVER_PORT、VITE_API_TARGET 等
+```
+
+- 后端 `application.yml` 用 `${DB_URL}` 这类占位符读取环境变量，启动前需让变量在当前终端生效：
+  - macOS / Linux / Git Bash：`set -a && source .env && set +a`
+  - Windows PowerShell：
+    ```powershell
+    Get-Content .env | ForEach-Object {
+      if ($_ -match '^\s*[^#].*=') {
+        $k, $v = $_ -split '=', 2
+        [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim().Trim('"'), 'Process')
+      }
+    }
+    ```
+- 前端无需手动加载：`vite.config.js` 会直接从项目根目录的 `.env` 读取 `VITE_` 前缀变量。
+
+`.env` 已被 `.gitignore` 忽略，不会提交到仓库。所有变量的含义见 `.env.example` 里的注释。
 
 ### 3. 启动后端
 
@@ -936,18 +963,20 @@ export const signup = (id, data) => http.post(`/public/activities/${id}/signup`,
 检查：
 
 - MySQL 是否启动；
-- `backend/application-local.yml` 是否存在；
-- 数据库密码是否正确；
+- 项目根目录是否有 `.env`（没有就从 `.env.example` 复制一份）；
+- `.env` 里 `DB_URL`、`DB_USERNAME`、`DB_PASSWORD` 是否正确，且启动前已加载环境变量（用一键脚本则无需手动加载）；
 - 是否已经执行 `schema.sql` 和 `data.sql`；
 - 数据库名是否是 `activity_system`。
 
-### 2. 前端能打开，但接口 404
+### 2. 前端能打开，但接口 404 / 网络错误
 
 检查：
 
-- 后端是否在 `localhost:8080` 运行；
-- `vite.config.js` 代理目标是否正确；
-- 如果设置了 `VITE_API_BASE_URL`，地址是否写对。
+- 后端是否在 `.env` 的 `SERVER_PORT` 端口运行（默认 8080；本机当前为 8081）；
+- 该端口是否被其他软件占用，例如 Steam 的远程调试会监听 8080，导致后端起不来；
+- `vite.config.js` 代理目标 `VITE_API_TARGET` 是否与 `SERVER_PORT` 一致；
+- 如果设置了 `VITE_API_BASE_URL`，地址是否写对；
+- 浏览器直接访问 `http://localhost:<SERVER_PORT>/api/public/colleges`，能返回 JSON 说明后端正常。
 
 ### 3. 登录一直 401
 
@@ -1014,11 +1043,11 @@ npm run build
 
 > 临时隧道地址是公开的，拿到地址的人都能打开你的系统。只适合课堂演示，演示结束后请关闭隧道，不要用它承载真实数据。
 
-> **已内置到一键启动脚本**：双击 `一键启动.bat` 并选择 `Y`（或执行 `一键启动.bat tunnel`），脚本会自动启动 cloudflared、读取公网地址，并通过环境变量 `ACTIVITY_CHECKIN_PUBLIC_BASE_URL` 注入后端。后端由脚本启动时，宣传页链接和签到二维码会自动使用隧道地址，**无需手动修改 `application-local.yml`**；如果后端已经在运行，脚本会提示先关闭旧后端窗口再重新启动。演示结束关闭「活动系统 - 公网隧道」窗口即可断开。前提是本机已安装 `cloudflared`；检测不到时脚本会按本地模式启动并提示安装命令。下面的第 1~4 步保留作手动方式，便于排查问题或自定义。
+> **本项目统一用 `.env` 配置**：隧道地址需要写进根目录 `.env` 的 `PUBLIC_BASE_URL`（后端用它拼宣传页链接和签到二维码）。一键脚本本身不自动拉起 cloudflared；按下面步骤手动启动隧道后，把 `PUBLIC_BASE_URL` 改成临时域名并**重启后端**即可。演示结束关闭 cloudflared 窗口，并把 `PUBLIC_BASE_URL` 改回本地地址。
 
 ### 1. 前提：先把本地服务跑起来
 
-按「五、第一次运行」把后端（8080）和前端（5173）都启动。隧道只需要暴露前端 **5173** 一个端口，因为前端的 `/api` 请求会由 Vite 代理转发到后端，后端不用单独暴露。
+按「五、第一次运行」把后端（端口见 `.env` 的 `SERVER_PORT`，默认 8080）和前端（5173）都启动。隧道只需要暴露前端 **5173** 一个端口，因为前端的 `/api` 请求会由 Vite 代理转发到后端，后端不用单独暴露。
 
 ### 2. 安装 cloudflared
 
@@ -1068,21 +1097,19 @@ https://random-words-1234.trycloudflare.com
 
 ### 4. 把后端链接改成隧道地址（二维码/分享链接需要）
 
-后端的宣传页链接和签到二维码是用 `activity.checkin.public-base-url` 拼出来的。如果这一项还是 `localhost` 或局域网 IP，手机在外网扫二维码会打不开。所以要修改 `backend/application-local.yml`：
+后端的宣传页链接和签到二维码是用 `.env` 里的 `PUBLIC_BASE_URL` 拼出来的。如果这一项还是 `localhost` 或局域网 IP，手机在外网扫二维码会打不开。所以编辑项目根目录 `.env`：
 
-```yaml
-activity:
-  checkin:
-    public-base-url: https://random-words-1234.trycloudflare.com
+```dotenv
+PUBLIC_BASE_URL="https://random-words-1234.trycloudflare.com"
 ```
 
-把地址换成第 3 步实际拿到的域名，然后**重启后端**。之后管理端拿到的宣传页链接、签到二维码都会指向隧道地址。
+把地址换成第 3 步实际拿到的域名，然后**重启后端**。之后管理端拿到的宣传页链接、签到二维码都会指向隧道地址。演示结束记得改回本地地址并重启后端。
 
 ### 5. 常见问题
 
-- **一键启动提示「未能自动获取公网隧道地址」，日志里有 `quick tunnel provisioning failed with status 429`**：这是 Cloudflare 对临时隧道创建频率的限流（同一公网 IP 短时间内创建过多）。不要连续重试，频繁重试会延长限流时间；一般等待 30–60 分钟后再运行 `一键启动.bat tunnel`，或更换网络（如手机热点）后重试。需要长期稳定地址请改用命名隧道。
+- **cloudflared 日志出现 `quick tunnel provisioning failed with status 429`**：这是 Cloudflare 对临时隧道创建频率的限流（同一公网 IP 短时间内创建过多）。不要连续重试，频繁重试会延长限流时间；一般等待 30–60 分钟后再试，或更换网络（如手机热点）后重试。需要长期稳定地址请改用命名隧道。
 - **打开隧道地址提示 `Blocked request. This host is not allowed.`**：确认 `vite.config.js` 的 `allowedHosts` 包含 `.trycloudflare.com`，并重启 `npm run dev`。
-- **二维码扫出来还是局域网地址**：`public-base-url` 没改，或者后端没重启。
+- **二维码扫出来还是局域网地址**：`.env` 里的 `PUBLIC_BASE_URL` 没改，或者后端没重启。
 - **不想每次改地址**：临时隧道域名每次启动都变。如果经常演示，可以改用 Cloudflare 命名隧道（需要账号和域名），或 frp/ngrok 的固定域名方案。
 - **想演示打包后的版本**：先 `npm run build`，再 `npm run preview`（端口 4173），然后把隧道指向 `http://localhost:4173`。`preview` 同样配置了 `allowedHosts` 和 API 代理。
 

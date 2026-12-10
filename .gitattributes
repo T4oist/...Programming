@@ -1,3 +1,6 @@
-# Windows 批处理文件必须使用 CRLF 换行，否则 cmd 解析中文可能出错
+# Keep launcher scripts portable across Windows/macOS/Linux.
+# Windows batch files must use CRLF, otherwise cmd may mis-parse Chinese text.
+*.sh  text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+*.ps1 text eol=crlf
