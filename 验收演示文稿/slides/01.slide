@@ -1,0 +1,25 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 12, right: 0, width: 400, height: 708, background: '#F7F9FC' }} />
+  <Box style={{ position: 'absolute', top: 12, right: 400, width: 3, height: 708, background: '#E8EFF8' }} />
+  <Box style={{ position: 'absolute', top: 156, left: 80, width: 840 }}>
+    <Text style={{ fontSize: 20, color: '#3D7BD9', letterSpacing: 3, fontWeight: 'bold' }}>程序设计综合实训 · 项目验收汇报</Text>
+    <Text style={{ fontSize: 64, color: '#0E3F8C', fontWeight: 'bold', lineHeight: 1.18, marginTop: 26 }}>高校学生活动<br />全流程管理系统</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568', fontFamily: 'Arial, sans-serif', lineHeight: 1.4, marginTop: 26 }}>Full-Process Management System for University Student Activities</Text>
+    <Box style={{ width: 120, height: 4, background: '#FFC107', marginTop: 34 }} />
+  </Box>
+  <Box style={{ position: 'absolute', bottom: 72, left: 80, width: 860, flexDirection: 'row', gap: 64 }}>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#4A5568' }}>汇报人</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', fontWeight: 'bold', marginTop: 8 }}>项目小组（3 人）</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#4A5568' }}>课程</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', fontWeight: 'bold', marginTop: 8 }}>程序设计综合实训</Text>
+    </Box>
+    <Box>
+      <Text style={{ fontSize: 14, color: '#4A5568' }}>提交时间</Text>
+      <Text style={{ fontSize: 20, color: '#1A2230', fontWeight: 'bold', marginTop: 8 }}>2026 年 12 月</Text>
+    </Box>
+  </Box>
+</Slide>

@@ -1,0 +1,39 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>03 / 实现与验证</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>核心亮点：动态二维码签到</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ width: 420, height: 496, background: '#0E3F8C', borderRadius: 12, padding: 24, justifyContent: 'space-between' }}>
+      <Box>
+        <Text style={{ fontSize: 19, color: '#A8BEE6', fontWeight: 'bold', letterSpacing: 2 }}>二维码刷新周期</Text>
+        <Text style={{ fontSize: 150, color: '#FFC107', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: 1.1, marginTop: 10 }}>30</Text>
+        <Text style={{ fontSize: 32, color: '#FFFFFF', fontWeight: 'bold', marginTop: 4 }}>秒自动失效</Text>
+      </Box>
+      <Box style={{ borderTop: '1px solid #3D6FA8', paddingTop: 20 }}>
+        <Text style={{ fontSize: 18, color: '#DCE7F7', lineHeight: 1.6 }}>静态码可被截图转发给未到场的人；动态码带过期时间，过期即失效。<br /><br />服务端不保存 token，验证时用同一密钥重算签名。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flex: 1, height: 496, gap: 14 }}>
+      <Box style={{ background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 22, color: '#0E3F8C', fontWeight: 'bold' }}>凭证结构（无状态 HMAC）</Text>
+        <Box style={{ background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, padding: 12, marginTop: 10 }}>
+          <Text style={{ fontSize: 18, color: '#1A2230', fontFamily: 'Consolas, monospace' }}>活动ID : 过期时间戳 : HMAC签名</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 22, color: '#0E3F8C', fontWeight: 'bold' }}>签到五项校验</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.75, marginTop: 10 }}>① 活动存在且已发布　② 签名正确且未过期<br />③ 当前时间处于签到窗口　④ 存在对应手机号报名<br />⑤ 尚未签到，插入签到记录</Text>
+      </Box>
+      <Box style={{ height: 60, background: '#E8EFF8', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 17, color: '#0E3F8C', fontWeight: 'bold', lineHeight: 1.4 }}>无静态旁路：所有签到必须经过动态 token，签名比较使用恒定时间算法。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>12 / 16</Text>
+  </Box>
+</Slide>

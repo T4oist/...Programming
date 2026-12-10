@@ -1,0 +1,12 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 12, right: 0, width: 400, height: 708, background: '#F7F9FC' }} />
+  <Box style={{ position: 'absolute', top: 12, right: 400, width: 3, height: 708, background: '#E8EFF8' }} />
+  <Box style={{ position: 'absolute', top: 216, left: 80, width: 820, alignItems: 'flex-start' }}>
+    <Text style={{ fontSize: 68, color: '#0E3F8C', fontWeight: 'bold' }}>感谢聆听</Text>
+    <Text style={{ fontSize: 40, color: '#1E4FA8', fontWeight: 'bold', marginTop: 20 }}>敬请批评指正</Text>
+    <Box style={{ width: 120, height: 4, background: '#FFC107', marginTop: 36 }} />
+    <Text style={{ fontSize: 22, color: '#4A5568', marginTop: 36 }}>高校学生活动全流程管理系统</Text>
+    <Text style={{ fontSize: 18, color: '#4A5568', marginTop: 12 }}>项目小组（3 人） · 程序设计综合实训 · 2026 年 12 月</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,16 @@
+<Slide style={{ width: 1280, height: 720, background: '#F7F9FC', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 12, right: 40, width: 520, height: 708, justifyContent: 'center', alignItems: 'center' }}>
+    <Text style={{ fontSize: 300, color: '#E8EFF8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: 1 }}>01</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 190, left: 90, width: 700 }}>
+    <Box style={{ width: 56, height: 4, background: '#FFC107' }} />
+    <Text style={{ fontSize: 72, color: '#0E3F8C', fontWeight: 'bold', marginTop: 36 }}>项目概述</Text>
+    <Text style={{ fontSize: 22, color: '#4A5568', lineHeight: 1.9, marginTop: 36 }}>从一个真实的高校活动组织痛点出发，<br />看系统如何把「发布—报名—签到—统计」连成一条闭环。</Text>
+    <Box style={{ flexDirection: 'row', gap: 12, marginTop: 40 }}>
+      <Box style={{ background: '#E8EFF8', borderRadius: 20, padding: '10px 20px' }}><Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>建设背景与目标</Text></Box>
+      <Box style={{ background: '#E8EFF8', borderRadius: 20, padding: '10px 20px' }}><Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>功能模块</Text></Box>
+      <Box style={{ background: '#E8EFF8', borderRadius: 20, padding: '10px 20px' }}><Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>业务闭环</Text></Box>
+    </Box>
+  </Box>
+</Slide>

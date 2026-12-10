@@ -1,0 +1,47 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>03 / 实现与验证</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>测试验证与结果</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, gap: 14 }}>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 134 }}>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 16, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 60, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: 1 }}>14</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 6 }}>后端单元测试全部通过</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 60, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: 1 }}>6</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 6 }}>张数据表支撑业务</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 60, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: 1 }}>17</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', marginTop: 6 }}>个 REST 接口覆盖两端</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 280, borderRadius: 10, overflow: 'hidden' }}>
+      <Table
+        style={{ width: '100%', height: '100%' }}
+        defaultTextStyle={{ fontSize: 17, textAlign: 'left', color: '#1A2230' }}
+        defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+        cells={[
+          [{ text: '验收要点', textStyle: { bold: true, color: '#FFFFFF', fontSize: 18 }, cellStyle: { background: { color: '#1E4FA8' } } }, { text: '验证方式', textStyle: { bold: true, color: '#FFFFFF', fontSize: 18 }, cellStyle: { background: { color: '#1E4FA8' } } }, { text: '结果', textStyle: { bold: true, color: '#FFFFFF', fontSize: 18 }, cellStyle: { background: { color: '#1E4FA8' } } }],
+          ['管理员登录与活动发布', '前后端联调，生成宣传页链接', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+          ['活动多条件筛选', '按类型 / 状态 / 时间范围查询', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+          ['报名校验与防重复', '重复姓名 / 手机号提交', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+          ['动态二维码签到', '30 秒刷新、过期拒绝、重复签到拦截', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+          ['报名名单与签到统计', '详情页查看人数与签到率', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+          ['工程构建', './mvnw test 与 npm run build', { text: '通过', textStyle: { color: '#1F6E4E', bold: true } }],
+        ]}
+      />
+    </Box>
+    <Box style={{ height: 52, background: '#1E4FA8', borderRadius: 8, justifyContent: 'center', padding: '0 24px' }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>14 个单元测试与前端构建均通过，核心流程可运行，需求文档主要功能点已覆盖。</Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>14 / 16</Text>
+  </Box>
+</Slide>

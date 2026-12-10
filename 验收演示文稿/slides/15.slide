@@ -1,0 +1,30 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>03 / 实现与验证</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>总结与展望</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, gap: 16 }}>
+    <Box style={{ flexDirection: 'row', gap: 24, flex: 1 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 24 }}>
+        <Text style={{ fontSize: 25, color: '#0E3F8C', fontWeight: 'bold' }}>实训收获</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.75, marginTop: 16 }}>① 业务规则集中在服务端，前端校验只负责体验；<br />② 数据库约束是应用逻辑之外的最后防线；<br />③ 安全设计要贯穿全程，而非上线前补救；<br />④ 统一接口约定与可复现启动步骤降低协作成本。</Text>
+      </Box>
+      <Box style={{ width: 56, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 40, color: '#3D7BD9', fontWeight: 'bold' }}>→</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', border: '1px solid #3D7BD9', borderRadius: 10, padding: 24 }}>
+        <Text style={{ fontSize: 25, color: '#0E3F8C', fontWeight: 'bold' }}>后续改进</Text>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.75, marginTop: 16 }}>① 引入操作审计与数据看板，分析报名转化与签到率；<br />② 结合定位、设备信号提升现场签到可信度；<br />③ 补充接口自动化测试与前端组件测试，建立 CI；<br />④ 细化角色权限，支持多管理员分活动管理。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 64, background: '#1E4FA8', borderRadius: 8, justifyContent: 'center', padding: '0 28px' }}>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>整体结论：系统完成了题目要求，并在一致性、并发、安全与工程化上做了超出最低要求的实践。</Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>15 / 16</Text>
+  </Box>
+</Slide>

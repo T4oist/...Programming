@@ -1,0 +1,51 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 / 技术方案</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>关键设计：一致性与安全</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, gap: 16 }}>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 206 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>01</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>状态实时计算</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>按服务器时间与发布、截止、结束时间推导四态，前端只展示不重复判断。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>02</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>报名并发控制</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>事务内悲观锁锁定活动行 + 数据库唯一约束，避免超卖与重复报名。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>03</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>编辑乐观锁</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>活动表 version 字段防止两人同时编辑时后提交覆盖先提交的修改。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 206 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>04</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>逻辑删除</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>活动标记 deleted=1 后公开入口失效，历史报名与签到仍可追溯审计。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>05</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>登录与密码安全</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>JWT 门禁卡保护管理接口；BCrypt 存密码哈希，序列化时屏蔽该字段。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', border: '1px solid #3D7BD9', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>06</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 6 }}>二维码防伪</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>HMAC 无状态签名 + 恒定时间比较，签名不符或过期一律拒绝签到。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 52, background: '#1E4FA8', borderRadius: 8, justifyContent: 'center', padding: '0 24px' }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>原则：业务规则集中在服务端，数据库约束兜底，安全设计前置而非补救。</Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>10 / 16</Text>
+  </Box>
+</Slide>

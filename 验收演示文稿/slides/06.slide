@@ -1,0 +1,55 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>01 / 项目概述</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>核心业务流程闭环</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, gap: 18 }}>
+    <Box style={{ flexDirection: 'row', gap: 16, height: 196, alignItems: 'center' }}>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 01</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>创建活动</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>管理员录入标题、时间、地点、名额；初始为未发布。</Text>
+      </Box>
+      <Text style={{ fontSize: 26, color: '#3D7BD9', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 02</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>发布活动</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>发布后生成稳定宣传页地址，状态按服务器时间计算。</Text>
+      </Box>
+      <Text style={{ fontSize: 26, color: '#3D7BD9', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 03</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>扫码报名</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>填姓名、手机号、学院；校验有效性、格式、重复与名额。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', gap: 16, height: 196, alignItems: 'center' }}>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 04</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>动态签到</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>看板每 30 秒签发新码；扫码后校验签名、时间窗与报名。</Text>
+      </Box>
+      <Text style={{ fontSize: 26, color: '#3D7BD9', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 05</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>名单核验</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>管理员实时查看报名名单与签到状态，重复提交被拦截。</Text>
+      </Box>
+      <Text style={{ fontSize: 26, color: '#3D7BD9', fontWeight: 'bold' }}>→</Text>
+      <Box style={{ flex: 1, height: 190, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>STEP 06</Text>
+        <Text style={{ fontSize: 23, color: '#0E3F8C', fontWeight: 'bold', marginTop: 8 }}>统计复盘</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.5, marginTop: 8 }}>报名人数、签到人数与签到率实时计算，无需落库维护。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 52, background: '#1E4FA8', borderRadius: 8, justifyContent: 'center', padding: '0 24px' }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>流程主线：每一步都有服务端校验，公开入口只暴露参与人必要操作。</Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>06 / 16</Text>
+  </Box>
+</Slide>

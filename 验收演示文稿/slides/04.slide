@@ -1,0 +1,37 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>01 / 项目概述</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>建设背景、目标与用户角色</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, gap: 16 }}>
+    <Box style={{ flexDirection: 'row', gap: 24, height: 200 }}>
+      <Box style={{ flex: 1, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>建设背景 · 三个痛点</Text>
+        <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.6, marginTop: 14 }}>① 活动信息散落在群聊与表格，学生错过报名；<br />② 报名与签到靠人工统计，费时且易出错；<br />③ 静态签到码可截图转发，到场情况难核验。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', border: '1px solid #3D7BD9', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 24, color: '#0E3F8C', fontWeight: 'bold' }}>建设目标 · 一条闭环</Text>
+        <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.6, marginTop: 14 }}>用一套 Web 系统覆盖活动全生命周期：<br />创建 → 查询 → 发布 → 报名 → 签到 → 统计。<br />管理员管流程，参与人零注册即可参加。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', gap: 24, height: 200 }}>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>用户角色 A · 活动管理员</Text>
+        <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.6, marginTop: 14 }}>系统的正式用户，账号由初始化创建，不开放公共注册。登录后创建、查询、编辑、删除、发布活动；查看报名名单、设置签到、查看统计；关键操作留痕。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>用户角色 B · 参与人</Text>
+        <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.6, marginTop: 14 }}>无需注册或登录。通过分享链接或二维码查看活动，填写姓名、手机号、学院报名；现场扫码并输入报名手机号即可签到。不能访问任何管理接口或他人名单。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 48, background: '#1E4FA8', borderRadius: 8, justifyContent: 'center', padding: '0 24px' }}>
+      <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>结论：两类角色权限清晰隔离，公开接口只返回必要信息，是后续所有设计的前提。</Text>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 16</Text>
+  </Box>
+</Slide>

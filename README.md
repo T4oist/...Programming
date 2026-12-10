@@ -1,92 +1,1122 @@
 # 高校学生活动全流程管理系统
 
-程序设计综合实训（2026）项目 —— 面向讲座、宣讲会、就业指导会等高校学生活动的 Web 应用，
-覆盖活动的 **创建 → 查询 → 发布（宣传页+报名二维码）→ 报名 → 签到 → 统计** 全流程。
+面向讲座、宣讲会、就业指导会等高校学生活动的 Web 系统。它把活动的 **创建 → 查询 → 发布 → 报名 → 签到 → 统计** 串成一条完整流程。
 
-## 技术栈
+这份 README 按“小白也能看懂”的目标编写：先告诉你怎么把项目跑起来，再按文件一层一层解释代码为什么这样写。你不需要一开始懂所有术语，先把项目跑起来，再回头看代码会容易很多。
 
-| 层次 | 技术 |
-|---|---|
-| 前端 | Vue 3 + Vite + Element Plus + Vue Router + Axios |
-| 后端 | Spring Boot 3 + MyBatis-Plus + Spring Validation |
-| 数据库 | MySQL 8.0（InnoDB，utf8mb4，满足第三范式） |
-| 认证 | JWT（管理员登录），参与人免注册 |
-| 安全 | BCrypt 密码哈希、动态二维码 HMAC 凭证、乐观锁+数据库唯一约束防重复报名 |
+---
 
-## 目录结构
+## 阅读路线（建议）
 
-```
-...Programming
-├── backend                          # Spring Boot 后端
+1. 先看「一、这个项目到底做了什么」，知道系统目标。
+2. 按「四、环境准备」和「五、第一次运行」把项目跑起来。
+3. 看「七、一次完整流程是怎么走的」，理解业务主线。
+4. 再按「八、后端代码详解」「九、前端代码详解」逐层读源码。
+5. 遇到报错时直接跳到「十二、常见问题排查」。
+
+---
+
+## 目录
+
+- [一、这个项目到底做了什么](#一这个项目到底做了什么)
+- [二、技术栈用大白话讲](#二技术栈用大白话讲)
+- [三、项目目录地图](#三项目目录地图)
+- [四、环境准备](#四环境准备)
+- [五、第一次运行](#五第一次运行)
+- [六、数据库是怎么设计的](#六数据库是怎么设计的)
+- [七、一次完整流程是怎么走的](#七一次完整流程是怎么走的)
+- [八、后端代码详解](#八后端代码详解)
+- [九、前端代码详解](#九前端代码详解)
+- [十、接口清单](#十接口清单)
+- [十一、关键设计为什么这么做](#十一关键设计为什么这么做)
+- [十二、常见问题排查](#十二常见问题排查)
+- [十三、如果你想继续改代码](#十三如果你想继续改代码)
+- [十四、测试与验收清单](#十四测试与验收清单)
+- [十五、三人分工建议](#十五三人分工建议)
+
+---
+
+## 一、这个项目到底做了什么
+
+系统里有两类人：
+
+| 角色 | 要不要注册 | 能做什么 |
+|---|---|---|
+| 活动管理员 | 要登录 | 创建、查询、发布、编辑、删除活动；查看报名名单；查看统计；生成签到二维码 |
+| 参与人 | 不用注册 | 打开宣传页或扫报名二维码；填写姓名、手机号、学院报名；扫码签到 |
+
+一句话理解：
+
+> 管理员在后台安排活动，系统生成宣传页和二维码；学生扫码报名；现场再扫动态二维码签到；管理员能看到谁报名、谁签到。
+
+核心功能包括：
+
+- 活动创建、编辑、发布、逻辑删除；
+- 活动列表多条件筛选：类型、状态、时间范围、关键字；
+- 发布后生成宣传页 `/a/{活动ID}`，报名地址稳定不变；
+- 报名校验：活动是否有效、信息格式是否正确、是否重复报名、人数是否已满；
+- 动态二维码签到：二维码每 30 秒刷新，防止转发静态码虚假签到；
+- 管理端记录关键操作日志；
+- 报名、签到统计。
+
+---
+
+## 二、技术栈用大白话讲
+
+可以把整个系统想象成一家餐厅：
+
+- **前端**是“点餐大厅和菜单”，用户直接看到、直接操作；
+- **后端**是“后厨”，负责判断请求是否合法、处理业务、操作数据库；
+- **数据库**是“仓库”，负责长期保存活动、报名、签到等数据。
+
+| 技术 | 用在什么地方 | 小白理解 |
+|---|---|---|
+| Vue 3 | 前端页面 | 用组件拼出网页，数据变化时页面自动更新 |
+| Vite | 前端开发/打包工具 | 启动本地网站、把源码打包成 `dist` |
+| Element Plus | 前端 UI 组件库 | 现成的按钮、表格、表单、弹窗 |
+| Vue Router | 前端路由 | 根据网址显示不同页面，如 `/login`、`/admin/activities` |
+| Axios | 前端发请求 | 帮浏览器调用后端接口 |
+| qrcode | 前端生成二维码 | 把签到链接画成二维码图片 |
+| Spring Boot | 后端框架 | 快速启动一个 Java Web 服务 |
+| MyBatis-Plus | Java 操作数据库 | 不用手写大量 SQL 也能增删改查 |
+| Spring Validation | 参数校验 | 自动检查“不能为空”“长度是否合法”等 |
+| MySQL 8 | 数据库 | 存管理员、活动、报名、签到、日志 |
+| JWT | 管理员登录凭证 | 类似门禁卡：登录后发卡，之后带卡访问 |
+| BCrypt | 密码加密 | 数据库不存明文密码 |
+| HMAC | 动态二维码签名 | 防止别人随便伪造签到码 |
+
+---
+
+## 三、项目目录地图
+
+```text
+.                                   # 项目根目录
+├── README.md                       # 你正在看的说明书
+├── .gitignore                      # 忽略本地私密配置、构建产物等
+│
+├── backend/                        # 后端：Java / Spring Boot
+│   ├── pom.xml                     # Maven 依赖清单（后端需要哪些库）
+│   ├── mvnw / mvnw.cmd             # Maven 包装器：不用单独安装 Maven
+│   ├── application-local.yml.example  # 本地私密配置模板
 │   └── src/main/
 │       ├── java/com/xidian/activity/
-│       │   ├── ActivitySystemApplication.java   # 启动类
-│       │   ├── common/    # 统一返回、业务异常、错误码、枚举
-│       │   ├── config/    # MyBatis-Plus、CORS、JWT 拦截器
-│       │   ├── controller/# 管理端 + 公开接口
-│       │   ├── dto/       # 请求/响应对象
-│       │   ├── entity/    # 数据库实体
-│       │   ├── mapper/    # MyBatis-Plus Mapper
-│       │   └── service/   # 业务逻辑（含事务与并发控制）
+│       │   ├── ActivitySystemApplication.java  # 后端启动入口
+│       │   ├── common/          # 统一返回、错误码、业务异常、状态枚举、全局异常处理
+│       │   ├── config/          # CORS、JWT 拦截器、JWT 工具、MyBatis-Plus 配置
+│       │   ├── controller/      # 接口入口：接收前端请求
+│       │   ├── dto/             # 请求/响应数据对象：接口之间传递的“快递盒”
+│       │   ├── entity/          # 数据库表对应的 Java 类
+│       │   ├── mapper/          # 数据库访问层：操作表
+│       │   ├── service/         # 业务逻辑层：真正的业务规则都在这里
+│       │   └── util/            # 工具类：动态二维码 HMAC 等
 │       └── resources/
-│           ├── application.yml
-│           └── db/        # schema.sql / data.sql
-└── frontend                         # Vue 3 前端
+│           ├── application.yml  # 后端公共配置
+│           └── db/
+│               ├── schema.sql   # 建表脚本
+│               └── data.sql     # 初始化管理员、学院、示例活动
+│
+└── frontend/                       # 前端：Vue 3
+    ├── package.json                # npm 依赖和启动脚本
+    ├── vite.config.js              # 前端端口、代理、局域网/隧道访问配置
     └── src/
-        ├── api/          # Axios 封装
-        ├── router/       # 路由（管理端需登录，公开页免登录）
-        └── views/        # 页面
+        ├── main.js                 # 前端启动入口
+        ├── App.vue                 # 根组件
+        ├── api/
+        │   ├── index.js            # Axios 统一封装：带 token、处理 401
+        │   └── modules.js          # 所有接口函数集中在这里
+        ├── router/index.js         # 页面路由和登录守卫
+        ├── utils/auth.js           # token 校验、清理、安全跳转
+        └── views/
+            ├── admin/              # 管理端页面
+            │   ├── LoginView.vue
+            │   ├── LayoutView.vue
+            │   ├── ActivityListView.vue
+            │   ├── ActivityEditView.vue
+            │   ├── ActivityDetailView.vue
+            │   ├── CheckinBoardView.vue
+            │   └── ProfileView.vue
+            └── public/             # 参与人免登录页面
+                ├── PromoView.vue
+                ├── SignupView.vue
+                └── CheckinView.vue
 ```
 
-## 快速启动
+后端测试在：
 
-1. 启动后端（窗口一）
-   Set-Location "D:\IntelliJ IDEA 2026.2.3\...Programming\backend"
-   .\mvnw.cmd spring-boot:run
-2. 构建并启动前端预览（窗口二）
-   Set-Location "D:\IntelliJ IDEA 2026.2.3\...Programming\frontend"
-   npm run build
-   npm run preview
-3. 启动公网隧道（窗口三）
-   & "$env:LOCALAPPDATA\cloudflared\cloudflared.exe" tunnel --url http://127.0.0.1:4173 --protocol http2 --no-autoupdate
-
-
-## 核心业务规则
-
-- **活动状态**由系统按服务器时间实时计算：未发布 / 报名中 / 已截止 / 已结束，不在库中冗余存储；
-- **报名校验**（服务端事务内）：活动有效（已发布、未删除、未截止、未结束）→ 信息格式（姓名 2~20 字符、手机号 11 位、学院须在启用列表）→ 同一活动下**姓名或手机号相同即视为重复报名**（应用层预检 + `(activity_id, name)` / `(activity_id, phone)` 数据库唯一约束兜底）→ 悲观/乐观锁并发控制名额上限；
-- **编辑约束**：人数上限不得小于已报名人数；编辑保留活动标识与报名、签到记录，报名地址不变；
-- **删除**为逻辑删除，公开入口立即失效，历史数据保留；
-- **动态二维码签到**（选做）：签到码每 30 秒刷新，二维码内容含 HMAC 签名凭证，服务端校验活动标识、用途、有效期，过期即拒绝；一条报名最多产生一条有效签到记录；
-- 所有管理端关键操作写入 `operation_log`，记录操作人与时间。
-
-## 生产 / 局域网部署要点
-
-开发与演示（localhost）开箱即用，但**换到非本机域名/IP 时需注意两点**，否则扫码签到会失效：
-
-0. 局域网（同一 Wi-Fi）演示：`vite.config.js` 已配置 `host: true`，启动前端后让手机/其他电脑访问 `http://<电脑局域网IP>:5173`（`ipconfig` 查看 WLAN 的 IPv4）。**管理端也请用该地址打开**，页面上的分享链接和二维码会按当前访问地址自动生成；若管理员用 localhost 打开，页面会出现警告提示。
-1. 后端 `public-base-url` 建议设为参与人可访问的前端地址（环境变量 `PUBLIC_BASE_URL`，例如 `http://192.168.1.10:5173`）；前端分享链接/二维码已按当前访问地址自动生成，此项主要影响接口返回的绝对地址。
-2. 生产用 nginx 把 `/api` 反向代理到后端 8080，前端构建产物 `dist/` 由 nginx 静态托管：
-
-```nginx
-location /api/ { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
-location / { try_files $uri $uri/ /index.html; }   # Vue history 路由回退
+```text
+backend/src/test/java/com/xidian/activity/
+├── common/ActivityStatusTest.java       # 测活动状态计算
+├── dto/ActivityRequestTest.java         # 测活动时间参数校验
+└── util/DynamicQrUtilTest.java          # 测动态二维码签名与过期
 ```
 
-3. 生产务必通过环境变量注入强随机密钥：`JWT_SECRET`、`QR_SECRET`（各 ≥32 字节）、`DB_PASSWORD`； SQL 日志默认关闭，需要时设 `SQL_LOG_IMPL`。
-4. 前端如需连接非同源后端，设 `VITE_API_BASE_URL` 环境变量（如 `https://api.example.com/api`）。
-5. `npm run preview` 已配置与开发相同的 `/api` 代理，可直接预览构建产物。
+---
 
-## 团队分工（三人小组）
+## 四、环境准备
 
-原则：按端到端功能块切分，公共部分（数据库、接口契约、报告）归组长单点负责，避免多人改同一文件。
+你需要准备 4 样东西：
 
-| 成员 | 角色 | 负责模块 | 主要交付物 |
+| 软件 | 推荐版本 | 用途 | 必须吗 |
 |---|---|---|---|
-| A | 后端架构 / 组长 | 项目骨架、数据库、JWT 认证、活动管理、接口契约与联调统筹 | `pom.xml`、`schema.sql`、认证配置、活动模块、报告整合 |
-| B | 后端业务 | 报名（事务+并发）、签到（动态二维码验签）、操作日志、公开接口 | 报名/签到 Service、PublicController |
-| C | 前端 / 文档 | 管理端全部页面、公开三页、Axios/路由、测试与报告排版 | `frontend/`、测试用例、报告与答辩材料 |
+| JDK | 17 或以上 | 编译、运行后端 | 必须 |
+| MySQL | 8.0 | 存数据 | 必须 |
+| Node.js | 18 或以上，推荐 22 | 运行前端 | 必须 |
+| Git | 任意较新版本 | 拉取/提交代码 | 建议 |
 
-协作约定：接口契约先行（见 `frontend/src/api/modules.js`）→ 各在 `feature-a/b/c` 分支开发 → 每日合并到 `main` 并联调一次 → 报告由 A 统一整合。
+说明：
 
-> 弹性调整：前端吃力可把 3 个公开页分给 A；后端强者可让 B 接管活动管理；基础薄弱者可负责测试章节与公开页。
+- 后端自带 Maven Wrapper（`mvnw` / `mvnw.cmd`），所以**不用单独安装 Maven**。
+- 前端第一次运行需要执行 `npm install` 下载依赖。
+- 如果 JDK 是 25/27 等高版本，项目里 Lombok 已升级到兼容版本，通常可以直接跑。
+
+---
+
+## 五、第一次运行
+
+下面命令默认你已经在项目根目录。
+
+### 1. 初始化数据库
+
+建表脚本会删除同名数据库后重建，请确认本地没有重要数据：
+
+```bash
+mysql -u root -p < backend/src/main/resources/db/schema.sql
+mysql -u root -p < backend/src/main/resources/db/data.sql
+```
+
+如果你用图形化工具，也可以手动打开这两个文件执行：
+
+- `schema.sql`：建库、建表；
+- `data.sql`：插入初始管理员、学院字典、示例活动。
+
+初始管理员账号：
+
+```text
+用户名：admin
+密码：admin123
+```
+
+登录成功后建议立刻到「个人中心」修改密码。
+
+> `data.sql` 里的示例活动时间是写死的，时间可能已经过期。演示时建议新建活动，把开始时间、结束时间、报名截止时间设成未来时间。
+
+### 2. 填写本地私密配置
+
+复制模板：
+
+Windows PowerShell：
+
+```powershell
+copy backend\application-local.yml.example backend\application-local.yml
+```
+
+macOS / Linux：
+
+```bash
+cp backend/application-local.yml.example backend/application-local.yml
+```
+
+编辑 `backend/application-local.yml`，至少填写数据库密码：
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/activity_system?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: root
+    password: 你的MySQL密码
+```
+
+这个文件已被 `.gitignore` 忽略，不会被提交到仓库，也不会打进 jar。
+
+### 3. 启动后端
+
+Windows PowerShell：
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+macOS / Linux：
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+启动成功后，后端地址是：
+
+```text
+http://localhost:8080
+```
+
+你可以打开 `http://localhost:8080/api/public/colleges` 测试，能看到学院列表 JSON 就说明后端正常。
+
+### 4. 启动前端
+
+新开一个终端窗口：
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+启动成功后，前端地址是：
+
+```text
+http://localhost:5173
+```
+
+浏览器打开这个地址，用 `admin / admin123` 登录。
+
+### 5. 开发时端口关系
+
+| 服务 | 地址 | 作用 |
+|---|---|---|
+| 后端 | `http://localhost:8080` | 提供 `/api/**` 接口 |
+| 前端 | `http://localhost:5173` | 用户看到的网页 |
+| Vite 代理 | `/api` → `http://localhost:8080` | 让前端请求不跨域 |
+
+前端 `vite.config.js` 已配置代理，所以代码里写 `/api/public/colleges`，实际会被转发到 `http://localhost:8080/api/public/colleges`。
+
+---
+
+## 六、数据库是怎么设计的
+
+一共 6 张表：
+
+| 表名 | 作用 | 通俗理解 |
+|---|---|---|
+| `admin` | 管理员账号 | 后台登录的人 |
+| `college` | 学院字典 | 报名下拉框的可选学院 |
+| `activity` | 活动主表 | 活动本身的信息 |
+| `enrollment` | 报名表 | 谁报了哪个活动 |
+| `check_in` | 签到表 | 谁已经签到了 |
+| `operation_log` | 操作日志 | 管理员做过什么 |
+
+关系可以简化为：
+
+```text
+admin  ──< activity ──< enrollment ──< check_in
+  │                         │
+  └──< operation_log        └──> college
+```
+
+解释：
+
+- 一个管理员可以创建多个活动；
+- 一个活动可以有很多报名记录；
+- 一条报名记录最多对应一条签到记录；
+- 报名记录通过 `college_id` 关联学院；
+- 操作日志可以记录某个管理员对某个活动做了什么。
+
+几个重要设计：
+
+1. **活动状态不存数据库**  
+   状态由 `ActivityStatus.java` 根据服务器时间和 `published / signup_deadline / end_time` 实时计算。这样不会出现“数据库里写报名中，但页面显示已截止”的不一致。
+
+2. **逻辑删除**  
+   活动删除不是物理删除，而是把 `deleted` 设置为 1。这样公开入口立刻失效，但历史报名和签到数据还能追溯。
+
+3. **报名防重复有两层**  
+   - 应用层：事务内先查同一活动下姓名或手机号是否重复；
+   - 数据库层：`(activity_id, name)` 和 `(activity_id, phone)` 两个唯一索引兜底。
+
+4. **签到唯一性**  
+   `check_in.enrollment_id` 有唯一索引，所以一条报名最多签到一次。
+
+5. **满足第三范式**  
+   学院名称放在 `college` 表，报名表只存 `college_id`；报名人数、签到率不落库，而是查询时实时算。
+
+---
+
+## 七、一次完整流程是怎么走的
+
+```text
+管理员登录
+  ↓
+创建活动（未发布）
+  ↓
+发布活动
+  ↓
+系统生成宣传页地址 /a/{id}
+  ↓
+参与人扫码/打开链接 → 查看活动详情
+  ↓
+填写姓名、手机号、学院 → 提交报名
+  ↓
+后端校验：活动有效 / 格式正确 / 不重复 / 未满额
+  ↓
+写入 enrollment
+  ↓
+管理员打开签到看板 → 后端签发 30 秒有效的动态 token
+  ↓
+前端用 token 生成二维码
+  ↓
+参与人扫码 → 输入手机号 → 提交签到
+  ↓
+后端校验：活动有效 / token 正确且未过期 / 时间窗 / 已报名
+  ↓
+写入 check_in，完成签到
+```
+
+这条主线对应到代码，就是从：
+
+- 前端 `ActivityListView.vue` / `PromoView.vue` / `SignupView.vue` / `CheckinView.vue`
+- 到 `api/modules.js`
+- 到后端 `AdminActivityController.java` / `PublicController.java`
+- 到 `ActivityService.java` / `EnrollmentService.java` / `CheckInService.java`
+- 最后到 `mapper` 和 MySQL。
+
+---
+
+## 八、后端代码详解
+
+后端采用典型分层结构：
+
+```text
+浏览器
+  ↓
+Controller（接请求）
+  ↓
+Service（做业务判断）
+  ↓
+Mapper（操作数据库）
+  ↓
+MySQL
+```
+
+为什么要分层？
+
+> Controller 只负责“接电话”，Service 负责“做决定”，Mapper 负责“取东西/放东西”。这样代码不会揉成一团，也方便测试和复用。
+
+### 8.1 启动类：`ActivitySystemApplication.java`
+
+```java
+@SpringBootApplication
+public class ActivitySystemApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ActivitySystemApplication.class, args);
+    }
+}
+```
+
+`@SpringBootApplication` 会自动扫描当前包及其子包下的组件。所以类要放在 `com.xidian.activity` 包下面，否则可能扫不到。
+
+### 8.2 `common/`：统一返回结果和错误
+
+#### `Result.java`
+
+所有接口都返回统一格式：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": { ... }
+}
+```
+
+- `code = 0` 表示成功；
+- `code != 0` 表示业务失败；
+- `data` 是真正的数据。
+
+前端 `api/index.js` 会自动拆包：成功后直接返回 `data`，失败则弹出 `message`。
+
+#### `ErrorCode.java`
+
+错误码集中管理，例如：
+
+```java
+SIGNUP_DUPLICATE(43003, 400, "该姓名或手机号已报名，请勿重复提交")
+SIGNUP_FULL(43004, 400, "报名人数已满")
+CHECKIN_TOKEN_EXPIRED(44004, 400, "二维码已刷新，请重新扫码")
+```
+
+好处是：错误信息统一，不会这里写“重复报名”，那里写“已经报过了”。
+
+#### `BusinessException.java` 和 `GlobalExceptionHandler.java`
+
+业务代码里遇到错误时直接抛：
+
+```java
+throw new BusinessException(ErrorCode.SIGNUP_FULL);
+```
+
+全局异常处理器会把它转成统一响应，前端就能直接显示友好提示。
+
+#### `ActivityStatus.java`
+
+活动状态只有 4 种：
+
+```java
+DRAFT        // 未发布
+SIGNUP_OPEN  // 报名中
+CLOSED       // 已截止
+FINISHED     // 已结束
+```
+
+计算逻辑在 `ActivityStatus.of(...)`：
+
+```text
+没发布 → 未发布
+已发布且现在早于报名截止 → 报名中
+已发布且过了报名截止但没过结束时间 → 已截止
+过了活动结束时间 → 已结束
+```
+
+### 8.3 `config/`：登录、跨域、配置
+
+#### `WebConfig.java`
+
+做两件事：
+
+1. 允许跨域（CORS），让前端可以调用后端；
+2. 注册 JWT 拦截器，保护 `/api/admin/**`。
+
+公开接口 `/api/public/**` 不拦截，因为参与人不用登录。
+
+登录接口 `/api/admin/auth/login` 也被排除，否则还没拿到 token 就没法登录了。
+
+#### `JwtUtil.java`
+
+负责生成和解析 JWT。可以理解为：
+
+> 管理员登录成功后，后端发一张有时效的门禁卡；之后每次访问管理端接口，前端都要在请求头里带上这张卡。
+
+请求头格式：
+
+```text
+Authorization: Bearer eyJhbGciOiJIUzI1...
+```
+
+#### `JwtInterceptor.java`
+
+拦截管理端请求：
+
+1. 没有 `Authorization: Bearer ...` → 401；
+2. token 解析失败 → 401；
+3. 解析成功 → 把管理员 ID 放进 `request`，后续 Service 可以直接用。
+
+### 8.4 `controller/`：接口入口
+
+后端有两个主要 Controller：
+
+#### `AdminActivityController.java`
+
+路径前缀：
+
+```text
+/api/admin/activities
+```
+
+负责管理员活动管理，比如：
+
+```java
+@GetMapping
+public Result<IPage<ActivityListItem>> list(@Valid ActivityListQuery query)
+
+@PostMapping
+public Result<Long> create(@Valid @RequestBody ActivityRequest req, HttpServletRequest request)
+
+@PostMapping("/{id}/publish")
+public Result<ActivityDetail> publish(@PathVariable Long id, HttpServletRequest request)
+```
+
+常见注解解释：
+
+| 注解 | 作用 |
+|---|---|
+| `@RestController` | 告诉 Spring 这是接口类，返回 JSON |
+| `@RequestMapping` | 统一路径前缀 |
+| `@GetMapping` | 接收 GET 请求 |
+| `@PostMapping` | 接收 POST 请求 |
+| `@PathVariable` | 从网址里取参数，如 `/{id}` |
+| `@RequestBody` | 从请求体里读 JSON |
+| `@Valid` | 自动校验参数 |
+
+#### `PublicController.java`
+
+路径前缀：
+
+```text
+/api/public
+```
+
+负责参与人免登录接口：学院列表、活动详情、报名、签到。
+
+它只返回公开信息，不会把报名名单等后台数据泄露出去。
+
+### 8.5 `dto/`：请求和响应的“快递盒”
+
+例如 `ActivityRequest.java` 用来接收创建/编辑活动的表单数据：
+
+```java
+@NotBlank(message = "活动名称不能为空")
+private String title;
+
+@NotNull(message = "人数上限不能为空")
+@Min(value = 1, message = "人数上限必须为正整数")
+private Integer capacity;
+```
+
+`@NotBlank`、`@Min` 等是 Spring Validation 提供的校验注解。参数不合法时，请求还没进 Service 就会被拦下。
+
+有些校验更规则化，比如“报名截止不能晚于活动开始”，就写在 `validateTime()` 方法里，由 Service 调用。
+
+### 8.6 `entity/`：数据库表的 Java 映射
+
+例如 `Admin.java` 对应 `admin` 表：
+
+```java
+@TableName("admin")
+public class Admin {
+    private Long id;
+    private String username;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String passwordHash;
+}
+```
+
+重点是 `passwordHash`：
+
+- 数据库里存的是 BCrypt 哈希，不是明文；
+- `@JsonProperty(access = WRITE_ONLY)` 表示“只能写进去，不能序列化返回给前端”；
+- 所以 `/api/admin/auth/profile` 不会把密码哈希带出去。
+
+### 8.7 `mapper/`：数据库访问层
+
+Mapper 是 Java 和 MySQL 之间的桥梁。
+
+项目使用 MyBatis-Plus：
+
+- 简单 CRUD 可以直接用；
+- 复杂查询在 `ActivityMapper`、`EnrollmentMapper` 等接口里自定义。
+
+例如报名需要：
+
+- 查活动行并加锁；
+- 统计报名人数；
+- 查重复报名；
+- 插入报名记录。
+
+这些都由 Mapper 提供，Service 负责按顺序调用。
+
+### 8.8 `service/`：业务逻辑层
+
+这是最值得认真读的部分。
+
+#### `ActivityService.java`
+
+负责活动生命周期：
+
+- `create()`：新建活动，初始状态未发布，写操作日志；
+- `update()`：任意状态可编辑；人数上限不能小于已报名人数；用 `@Version` 乐观锁防止并发覆盖；
+- `delete()`：逻辑删除；
+- `publish()`：发布活动，第一次发布记录 `first_published_at`，重新生成不重置；
+- `list()`：分页 + 多条件筛选；
+- `detail()` / `publicDetail()`：管理端详情 / 公开详情；
+- `enrollments()`：报名名单；
+- `stats()`：报名人数、签到人数、签到率。
+
+#### `EnrollmentService.java`
+
+报名服务是整个系统并发控制的核心。
+
+`signup()` 的执行顺序：
+
+```text
+1. 校验姓名 2~20 字符、手机号 11 位
+2. selectByIdForUpdate 锁住活动行
+3. 检查活动是否已发布、未删除、未截止
+4. 检查学院是否启用
+5. 同一活动下姓名或手机号是否重复
+6. 当前报名人数是否小于容量
+7. 插入报名记录
+8. 如果命中唯一约束，转成“重复报名”提示
+```
+
+为什么要先锁活动行？
+
+> 很多人同时报名时，如果大家都读到“还剩 1 个名额”，就可能都写进去，导致超卖。锁住活动行后，同一活动的报名会排队进行，名额判断才准确。
+
+代码里还有日志脱敏：
+
+```java
+private String maskPhone(String phone) {
+    return phone.substring(0, 3) + "****" + phone.substring(7);
+}
+```
+
+日志里不会完整打印手机号。
+
+#### `CheckInService.java`
+
+签到服务分两部分。
+
+**签发动态 token：**
+
+```java
+String token = dynamicQrUtil.generate(activityId, expireAt);
+String checkinUrl = publicBaseUrl + "/checkin/" + activityId + "?token=" + token;
+```
+
+管理端签到看板每 30 秒拉取一次新 token，前端重新生成二维码。
+
+**执行签到：**
+
+```text
+1. 活动必须存在且已发布
+2. 校验动态 token：签名是否正确、是否过期
+3. 当前时间必须在签到窗口内
+4. 必须存在对应手机号报名记录
+5. 插入签到记录；如果已签到，返回“请勿重复签到”
+```
+
+注意：签到没有静态旁路，所有签到都必须带动态 token。
+
+#### `DynamicQrUtil.java`
+
+动态二维码用的是无状态 HMAC 方案。
+
+凭证格式：
+
+```text
+活动ID:过期时间戳:HMAC签名
+```
+
+例如：
+
+```text
+12:1796889000000:abcDEF123_...
+```
+
+服务端不存 token，验证时用同一个密钥重新算一遍签名：
+
+- 签名不一致 → `INVALID`；
+- 活动 ID 不匹配 → `INVALID`；
+- 时间超过过期时间 → `EXPIRED`；
+- 否则 → `OK`。
+
+代码用 `MessageDigest.isEqual` 做恒定时间比较，比普通字符串比较更安全。
+
+---
+
+## 九、前端代码详解
+
+前端采用 Vue 3 单页应用（SPA）：
+
+> 浏览器先加载一个 `index.html`，之后切换页面时主要由 Vue Router 在前端切换组件，而不是每次都重新请求整个网页。
+
+### 9.1 `main.js`
+
+前端入口：
+
+```js
+import { createApp } from 'vue'
+import ElementPlus from 'element-plus'
+import router from './router'
+import App from './App.vue'
+
+createApp(App).use(router).use(ElementPlus).mount('#app')
+```
+
+意思是：
+
+1. 创建 Vue 应用；
+2. 装载路由和 Element Plus；
+3. 把应用挂到 `index.html` 的 `<div id="app">` 上。
+
+### 9.2 `App.vue`
+
+根组件通常只放：
+
+```vue
+<template>
+  <router-view />
+</template>
+```
+
+`router-view` 会根据当前网址显示对应页面。
+
+### 9.3 `router/index.js`
+
+路由表定义了“网址对应哪个页面”。
+
+管理端：
+
+```text
+/login                 登录页
+/admin/activities      活动列表
+/admin/activities/new  新建活动
+/admin/activities/:id/edit  编辑活动
+/admin/activities/:id       活动详情
+/admin/checkin/:id     签到看板
+/admin/profile         个人中心
+```
+
+公开页：
+
+```text
+/a/:id                 宣传页
+/a/:id/signup          报名页
+/checkin/:id           签到页
+```
+
+登录守卫：
+
+```js
+router.beforeEach((to) => {
+  const valid = tokenValid(localStorage.getItem('token'))
+  if (to.path.startsWith('/admin') && !valid) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+})
+```
+
+意思：访问 `/admin/**` 但没有有效 token，就跳转到登录页。
+
+### 9.4 `api/index.js`
+
+这是 Axios 的统一封装，很重要。
+
+请求拦截器：
+
+```js
+const token = localStorage.getItem('token')
+if (token) {
+  config.headers.Authorization = `Bearer ${token}`
+}
+```
+
+所以页面代码不需要每次手动写 token。
+
+响应拦截器：
+
+- 后端返回 `{ code, message, data }`；
+- `code === 0`：直接返回 `data`；
+- `code !== 0`：弹出错误提示；
+- HTTP 401：清除登录态并跳登录页。
+
+401 处理用了 `handling401` 标志位：
+
+> 如果页面同时发 5 个请求，5 个请求都过期，不能弹 5 次“登录已过期”。标志位保证只处理一次。
+
+### 9.5 `api/modules.js`
+
+所有接口函数集中在这里，例如：
+
+```js
+export const listActivities = (params) => http.get('/admin/activities', { params })
+export const getPublicActivity = (id) => http.get(`/public/activities/${id}`)
+export const signup = (id, data) => http.post(`/public/activities/${id}/signup`, data)
+```
+
+页面只调用这些函数，不直接写 URL。
+
+好处：
+
+- 后端接口路径变了，只改一个文件；
+- 接口调用一眼能看全；
+- 团队协作用它当“接口契约”。
+
+### 9.6 `utils/auth.js`
+
+登录态工具：
+
+- `tokenValid(token)`：检查 JWT 格式和过期时间；
+- `safeRedirect(value)`：只接受以 `/admin` 开头的站内路径，防止开放重定向；
+- `clearAuth()`：清除 token 和姓名；
+- `adminName`：共享的管理员姓名，改名后布局实时更新。
+
+注意：前端校验 token 只是“粗略检查”，真正的安全判断在后端拦截器。
+
+### 9.7 管理端页面
+
+| 文件 | 作用 |
+|---|---|
+| `LoginView.vue` | 输入账号密码，登录后保存 token，跳转到目标页面 |
+| `LayoutView.vue` | 后台整体布局：侧边栏、顶栏、退出登录 |
+| `ActivityListView.vue` | 活动表格、筛选、新建、编辑、删除、发布入口 |
+| `ActivityEditView.vue` | 新建/编辑活动表单，提交前做基础校验 |
+| `ActivityDetailView.vue` | 活动详情、报名名单、统计、报名二维码、发布按钮 |
+| `CheckinBoardView.vue` | 定时拉取动态 token，用 qrcode 生成签到二维码 |
+| `ProfileView.vue` | 查看/修改个人信息，修改密码 |
+
+### 9.8 公开页面
+
+| 文件 | 作用 |
+|---|---|
+| `PromoView.vue` | 活动宣传页，展示活动信息、报名入口 |
+| `SignupView.vue` | 报名表单：姓名、手机号、学院 |
+| `CheckinView.vue` | 扫码后进入，输入手机号完成签到 |
+
+公开页面采用手机优先的单列布局。签到页会把 URL 里的 token 读取后清理地址栏参数，避免凭证长期暴露在地址栏。
+
+---
+
+## 十、接口清单
+
+所有接口前缀都是 `/api`，统一返回 `{ code, message, data }`。
+
+### 管理员账号
+
+| 方法 | 路径 | 作用 | 要登录 |
+|---|---|---|---|
+| POST | `/admin/auth/login` | 登录 | 否 |
+| GET | `/admin/auth/profile` | 查看个人信息 | 是 |
+| PUT | `/admin/auth/profile` | 修改个人信息 | 是 |
+| PUT | `/admin/auth/password` | 修改密码 | 是 |
+
+### 管理端活动
+
+| 方法 | 路径 | 作用 | 要登录 |
+|---|---|---|---|
+| GET | `/admin/activities` | 活动分页列表 | 是 |
+| POST | `/admin/activities` | 新建活动 | 是 |
+| GET | `/admin/activities/{id}` | 活动详情 | 是 |
+| PUT | `/admin/activities/{id}` | 编辑活动 | 是 |
+| DELETE | `/admin/activities/{id}` | 逻辑删除活动 | 是 |
+| POST | `/admin/activities/{id}/publish` | 发布/重新生成宣传页 | 是 |
+| GET | `/admin/activities/{id}/enrollments` | 报名名单 | 是 |
+| GET | `/admin/activities/{id}/stats` | 报名/签到统计 | 是 |
+| GET | `/admin/activities/{id}/checkin-token` | 获取动态签到凭证 | 是 |
+
+### 公开接口
+
+| 方法 | 路径 | 作用 | 要登录 |
+|---|---|---|---|
+| GET | `/public/colleges` | 启用的学院列表 | 否 |
+| GET | `/public/activities/{id}` | 公开活动详情 | 否 |
+| POST | `/public/activities/{id}/signup` | 提交报名 | 否 |
+| POST | `/public/checkin` | 提交签到 | 否 |
+
+---
+
+## 十一、关键设计为什么这么做
+
+### 为什么 activity 状态不存数据库？
+
+状态会随时间自动变化。如果存数据库，就要写定时任务每秒更新，还容易出现页面和数据库不一致。现在由 `ActivityStatus.java` 按服务器时间实时计算，简单且一致。
+
+### 为什么报名要“悲观锁 + 唯一约束”？
+
+- 悲观锁 `SELECT ... FOR UPDATE`：让同一活动的并发报名排队，避免超卖；
+- 唯一约束：即使应用层判断有漏网之鱼，数据库也会拒绝重复报名。
+
+这是两层保险。
+
+### 为什么编辑活动用乐观锁？
+
+活动表有 `version` 字段。两个人同时编辑同一个活动时，后提交的人如果版本旧了，更新会失败，系统提示“操作冲突，请刷新后重试”。这可以避免后提交的人悄悄覆盖前面的修改。
+
+### 为什么二维码每 30 秒刷新？
+
+静态二维码可能被截图转发给没到场的人。动态 token 带过期时间，过期后二维码失效，能提高现场签到的真实性。
+
+### 为什么前端校验了，后端还要校验？
+
+浏览器里的校验可以被绕过。例如用 Postman 可以直接调接口。所以前端校验只是为了体验，后端校验才是真正的安全边界。
+
+### 为什么删除活动用逻辑删除？
+
+删除后公开入口要立刻失效，但报名、签到、操作日志不能丢，所以需要保留数据，只标记 `deleted = 1`。
+
+---
+
+## 十二、常见问题排查
+
+### 1. 后端启动失败：数据库连接被拒绝
+
+检查：
+
+- MySQL 是否启动；
+- `backend/application-local.yml` 是否存在；
+- 数据库密码是否正确；
+- 是否已经执行 `schema.sql` 和 `data.sql`；
+- 数据库名是否是 `activity_system`。
+
+### 2. 前端能打开，但接口 404
+
+检查：
+
+- 后端是否在 `localhost:8080` 运行；
+- `vite.config.js` 代理目标是否正确；
+- 如果设置了 `VITE_API_BASE_URL`，地址是否写对。
+
+### 3. 登录一直 401
+
+检查：
+
+- 账号密码是否为 `admin / admin123`；
+- 浏览器 localStorage 里是否有旧 token；
+- token 是否过期，退出后重新登录；
+- 后端 `JWT_SECRET` 是否和签发时一致。
+
+### 4. 手机扫码打不开页面
+
+开发时不要用 `localhost` 访问。要用电脑局域网 IP：
+
+```text
+http://192.168.x.x:5173
+```
+
+`vite.config.js` 已配置 `host: true`，允许局域网设备访问。电脑防火墙也要放行 5173 端口。
+
+同时后端 `public-base-url` 应设为手机能访问的前端地址，例如：
+
+```yaml
+activity:
+  checkin:
+    public-base-url: http://192.168.1.10:5173
+```
+
+### 5. 签到提示“二维码已刷新”
+
+动态二维码 30 秒有效。解决方式：
+
+- 重新打开签到看板；
+- 等页面拉到新二维码后再扫；
+- 确认电脑和手机时间没有严重偏差。
+
+### 6. 报名提示“已报名”
+
+同一活动下，姓名或手机号任一相同都会被视为重复报名。这是业务规则，不是 bug。
+
+### 7. 示例活动显示已结束
+
+`data.sql` 里的示例活动时间是固定的。请新建活动并设置未来时间。
+
+### 8. `npm run build` 失败
+
+按顺序尝试：
+
+```bash
+node -v
+npm install
+npm run build
+```
+
+确认 Node.js 版本不要太老（建议 18+ 或 22）。
+
+---
+
+## 十三、如果你想继续改代码
+
+### 给活动加一个新字段
+
+按这个顺序改：
+
+1. `schema.sql`：加字段；
+2. `Activity.java`：entity 加属性；
+3. `ActivityRequest.java` / `ActivityDetail.java`：dto 加字段；
+4. `ActivityService.copyFields()`：复制新字段；
+5. `ActivityEditView.vue`：表单加输入框；
+6. `ActivityDetailView.vue` / `ActivityListView.vue`：展示新字段。
+
+### 新增一个接口
+
+按这个顺序改：
+
+1. `controller`：新增方法；
+2. `service`：写业务逻辑；
+3. `mapper`：如果需要查库，加 SQL；
+4. `api/modules.js`：前端新增调用函数；
+5. 页面调用该函数。
+
+### 修改活动状态规则
+
+只改 `ActivityStatus.java`。前端状态标签来自后端返回的 `statusLabel`，不要在各页面里重复写判断。
+
+### 修改二维码有效期
+
+改 `application.yml`：
+
+```yaml
+activity:
+  checkin:
+    qr-ttl-seconds: 30
+```
+
+前端签到看板会读取接口返回的 `refreshSeconds` 自动调整刷新周期。
+
+### 修改签到窗口
+
+改：
+
+```yaml
+activity:
+  checkin:
+    open-before-minutes: 30
+```
+
+表示活动开始前 30 分钟允许签到。
+
+---
+
+## 十四、测试与验收清单
+
+后端单元测试：
+
+Windows：
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+macOS / Linux：
+
+```bash
+cd backend
+./mvnw test
+```
+
+前端构建：
+
+```bash
+cd frontend
+npm run build
+```
+
+手动验收建议：
+
+- [ ] 用 `admin / admin123` 登录成功；
+- [ ] 新建一个未来时间的活动；
+- [ ] 发布活动，拿到宣传页链接；
+- [ ] 用手机打开宣传页并报名；
+- [ ] 同一个人重复报名被拒绝；
+- [ ] 管理员查看报名名单和统计；
+- [ ] 打开签到看板，看到动态二维码；
+- [ ] 扫码输入手机号签到成功；
+- [ ] 重复签到提示“已签到”；
+- [ ] 二维码过期后提示重新扫码。
+
+---
+
+## 十五、三人分工建议
+
+| 角色 | 负责内容 | 主要文件 |
+|---|---|---|
+| 后端架构 / 组长 | 项目骨架、数据库、认证、活动模块、接口契约 | `pom.xml`、`schema.sql`、`config/`、`ActivityService.java`、`AdminActivityController.java` |
+| 后端业务 | 报名、签到、日志、公开接口 | `EnrollmentService.java`、`CheckInService.java`、`PublicController.java` |
+| 前端 / 文档 | 管理端页面、公开页、Axios、路由、报告 | `frontend/`、`README.md`、报告文档 |
+
+协作顺序建议：
+
+1. 先约定接口（`api/modules.js` + 后端 Controller）；
+2. 各人在分支开发；
+3. 合并后一起跑后端测试和前端构建；
+4. 最后统一整理报告和答辩材料。
+
+---
+
+如果你是完全的新手，最重要的不是一次看懂所有类，而是先能回答这三个问题：
+
+1. 用户点了一个按钮，前端调用了哪个接口？
+2. 这个接口进到哪个 Controller，交给哪个 Service？
+3. Service 最终操作了哪张表？
+
+能顺着这三个问题读代码，就已经入门这个项目了。

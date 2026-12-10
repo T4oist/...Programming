@@ -1,0 +1,38 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 / 技术方案</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>数据库设计</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ width: 700, height: 496, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 10, justifyContent: 'center', alignItems: 'center' }}>
+      <Image src="assets/er_diagram.png" style={{ width: 678, height: 473, objectFit: 'contain' }} />
+    </Box>
+    <Box style={{ flex: 1, height: 496, gap: 14 }}>
+      <Box style={{ background: '#E8EFF8', borderRadius: 8, padding: 16 }}>
+        <Text style={{ fontSize: 21, color: '#0E3F8C', fontWeight: 'bold' }}>6 张表，关系清晰</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, marginTop: 8 }}>管理员、学院、活动、报名、签到、操作日志，一条主链贯穿业务。</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>01</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, flex: 1 }}>活动状态不落库，按服务器时间实时计算，避免页面与数据库口径不一致。</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>02</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, flex: 1 }}>(activity_id, name) 与 (activity_id, phone) 双唯一索引兜底防重复报名。</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif' }}>03</Text>
+        <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.5, flex: 1 }}>删除为逻辑标记，公开入口立即失效，历史报名签到数据仍可追溯。</Text>
+      </Box>
+      <Box style={{ height: 60, background: '#1E4FA8', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 17, color: '#FFFFFF', lineHeight: 1.4 }}>报名人数与签到率查询时计算，学院名称独立成表，整体满足第三范式。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>09 / 16</Text>
+  </Box>
+</Slide>

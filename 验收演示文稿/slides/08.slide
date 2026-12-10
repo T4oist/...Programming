@@ -1,0 +1,35 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 40, left: 60, width: 1160 }}>
+    <Text style={{ fontSize: 16, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 / 技术方案</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginTop: 8 }}>系统技术架构</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 126, left: 60, width: 1160, height: 1, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 146, left: 60, width: 1160, height: 496, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ width: 660, height: 496, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 10, justifyContent: 'center', alignItems: 'center' }}>
+      <Image src="assets/architecture.png" style={{ width: 638, height: 476, objectFit: 'contain' }} />
+    </Box>
+    <Box style={{ flex: 1, height: 496, gap: 10 }}>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>表现层</Text>
+        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.4, marginTop: 6 }}>Vue 3 + Element Plus：列表筛选、表单、详情统计、签到看板、公开页。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>接入层</Text>
+        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.4, marginTop: 6 }}>JWT 鉴权、CORS 跨域、全局异常处理、统一响应体、参数校验。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>业务逻辑层</Text>
+        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.4, marginTop: 6 }}>Controller → Service（事务）→ Mapper：活动、报名、签到、日志四大模块。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8, padding: 14, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 20, color: '#0E3F8C', fontWeight: 'bold' }}>数据访问与存储</Text>
+        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.4, marginTop: 6 }}>MyBatis-Plus + MySQL 8：分页、乐观锁、逻辑删除，满足第三范式。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ position: 'absolute', top: 672, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>程序设计综合实训 · 项目验收</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>08 / 16</Text>
+  </Box>
+</Slide>

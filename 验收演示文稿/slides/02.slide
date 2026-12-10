@@ -1,0 +1,34 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, fontFamily: 'Microsoft YaHei, Arial, sans-serif' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ position: 'absolute', top: 12, left: 0, width: 380, height: 708, background: '#0E3F8C', padding: 60 }}>
+    <Text style={{ fontSize: 48, color: '#FFFFFF', fontWeight: 'bold', marginTop: 96 }}>目录</Text>
+    <Text style={{ fontSize: 18, color: '#A8BEE6', letterSpacing: 4, fontFamily: 'Arial, sans-serif', marginTop: 16 }}>CONTENTS</Text>
+    <Box style={{ width: 64, height: 3, background: '#FFC107', marginTop: 32 }} />
+    <Text style={{ fontSize: 16, color: '#A8BEE6', lineHeight: 1.8, marginTop: 120 }}>从需求到实现，<br />再到验证与展望，<br />三部分完整呈现。</Text>
+  </Box>
+  <Box style={{ position: 'absolute', top: 12, left: 380, width: 900, height: 708, padding: 76, justifyContent: 'center', gap: 44 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 28 }}>
+      <Text style={{ fontSize: 44, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', width: 76 }}>01</Text>
+      <Box style={{ flex: 1 }}>
+        <Text style={{ fontSize: 30, color: '#1A2230', fontWeight: 'bold' }}>项目概述</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5, marginTop: 10 }}>建设背景与目标 · 两类用户角色 · 功能模块 · 核心业务闭环</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 748, height: 1, background: '#D6DCE5' }} />
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 28 }}>
+      <Text style={{ fontSize: 44, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', width: 76 }}>02</Text>
+      <Box style={{ flex: 1 }}>
+        <Text style={{ fontSize: 30, color: '#1A2230', fontWeight: 'bold' }}>技术方案</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5, marginTop: 10 }}>五层架构 · 数据库设计 · 一致性与安全关键设计</Text>
+      </Box>
+    </Box>
+    <Box style={{ width: 748, height: 1, background: '#D6DCE5' }} />
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 28 }}>
+      <Text style={{ fontSize: 44, color: '#1E4FA8', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', width: 76 }}>03</Text>
+      <Box style={{ flex: 1 }}>
+        <Text style={{ fontSize: 30, color: '#1A2230', fontWeight: 'bold' }}>实现与验证</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5, marginTop: 10 }}>动态二维码签到 · 界面效果 · 测试与验收结果 · 总结展望</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>
