@@ -96,9 +96,9 @@
 ├── .env.example                    # 环境变量模板：换机器/部署时照着填（数据库、密钥、地址）
 ├── .gitignore                      # 忽略本地私密配置、构建产物等
 ├── scripts/                        # 一键启动脚本（统一放这里，根目录保持清爽）
-│   ├── run.sh                      # macOS / Linux / Git Bash
-│   ├── run.bat                     # Windows 双击入口（转发参数给 run.ps1）
-│   └── run.ps1                     # Windows 启动核心：读取根目录 .env 并启动前后端（ASCII 编码）
+│   ├── run.sh                      # macOS / Linux / Git Bash（--tunnel 开启内网穿透）
+│   ├── run.bat                     # Windows 双击入口（转发参数给 run.ps1，支持 -Tunnel）
+│   └── run.ps1                     # Windows 启动核心：读取 .env、可选内网穿透并启动前后端
 ├── docs/                           # 文档与交付物
 │   ├── diagrams/                   # 架构图、ER 图、模块图、界面草图
 │   ├── requirements/               # 实训题目及要求
@@ -185,7 +185,7 @@ backend/src/test/java/com/xidian/activity/
 
 下面命令默认你已经在项目根目录。
 
-> **Windows 一键启动**：完成下面的数据库初始化和 `.env` 配置后，以后每次开发直接双击 `scripts\run.bat`（或执行 `scripts\run.bat -DryRun` 自检）。脚本会自动加载根目录 `.env`、检查前端依赖并分别启动后端和前端；关闭对应窗口即停止服务。macOS / Linux / Git Bash 用 `./scripts/run.sh`。
+> **Windows 一键启动**：完成下面的数据库初始化和 `.env` 配置后，以后每次开发直接双击 `scripts\run.bat`（或执行 `scripts\run.bat -DryRun` 自检）。脚本会自动加载根目录 `.env`、检查前端依赖并分别启动后端和前端；关闭对应窗口即停止服务。需要手机用流量访问时，执行 `scripts\run.bat -Tunnel`，或双击后按提示输入 `y` 开启内网穿透。macOS / Linux / Git Bash 用 `./scripts/run.sh`（加 `--tunnel` 开启内网穿透）。
 
 ### 1. 初始化数据库
 
@@ -234,6 +234,7 @@ scripts\run.bat
 - 后端端口由 `.env` 的 `SERVER_PORT` 控制，默认 8080；如果 8080 被其他软件占用（例如 Steam 的远程调试），改成 8081，并把 `VITE_API_TARGET` 改成 `http://localhost:8081`。本机当前已设为 8081。
 - Windows 下 `scripts\run.bat` 只是启动器，绕过 PowerShell 执行策略后调用同目录的 `run.ps1`（真正干活的脚本）；若双击一闪而过，可在 cmd 里执行 `scripts\run.bat` 看报错。
 - 只想自检配置是否正确、不启动服务：Windows 执行 `scripts\run.bat -DryRun`（macOS/Linux 暂无该开关），会打印各变量解析结果（密钥只显示前 12 位）。
+- **需要公网演示 / 手机用 4G、5G 流量访问**：执行 `scripts\run.bat -Tunnel`（Windows）或 `./scripts/run.sh --tunnel`（macOS/Linux）；双击 `run.bat` 时也会先询问是否开启，不想被询问可用 `-NoTunnel` / `--no-tunnel` 跳过。脚本会自动安装缺失的 cloudflared、拉起 Cloudflare 临时隧道，并把**本次运行**的 `PUBLIC_BASE_URL` 指向隧道地址，无需手动改 `.env`。详见「十三、公网演示」。
 - 关闭对应窗口即停止该服务；数据库需提前就绪。
 
 **手动方式**：先复制模板并填写，再分别启动前后端。
@@ -1043,7 +1044,36 @@ npm run build
 
 > 临时隧道地址是公开的，拿到地址的人都能打开你的系统。只适合课堂演示，演示结束后请关闭隧道，不要用它承载真实数据。
 
-> **本项目统一用 `.env` 配置**：隧道地址需要写进根目录 `.env` 的 `PUBLIC_BASE_URL`（后端用它拼宣传页链接和签到二维码）。一键脚本本身不自动拉起 cloudflared；按下面步骤手动启动隧道后，把 `PUBLIC_BASE_URL` 改成临时域名并**重启后端**即可。演示结束关闭 cloudflared 窗口，并把 `PUBLIC_BASE_URL` 改回本地地址。
+### 方式一：一键脚本自动开启（推荐）
+
+Windows（二选一）：
+
+```bat
+:: 带参数直接开启，跳过询问
+scripts\run.bat -Tunnel
+```
+
+也可以直接双击 `scripts\run.bat`，在提示 `Start public tunnel (Cloudflare quick tunnel) for phone access? (y/N)` 后输入 `y` 回车。
+
+macOS / Linux / Git Bash：
+
+```bash
+./scripts/run.sh --tunnel      # 直接开启
+./scripts/run.sh               # 运行时也会询问一次 [y/N]
+```
+
+脚本会自动完成：
+
+1. 检查 `cloudflared`：Windows 缺失时用 winget 自动安装（会弹 UAC，请允许）；macOS 上有 Homebrew 时自动 `brew install cloudflared`；Linux 请按「方式二」第 2 步手动安装。
+2. 启动隧道，把公网地址打印在启动窗口，同时写入项目根目录的 `.tunnel.log`；隧道日志显示在单独的 `ActivitySystem-Tunnel` 窗口里。
+3. **只对本次运行**把 `PUBLIC_BASE_URL` 覆盖成隧道地址，再启动后端，所以二维码 / 分享链接直接指向公网地址——**不用改 `.env`，也不用重启后端**。
+4. 关闭 `ActivitySystem-Tunnel` 窗口（macOS / Linux 按 Ctrl+C）即断开隧道；`.env` 始终保持原来的本地地址。
+
+> 隧道只暴露前端 5173；前端的 `/api` 请求由 Vite 代理转发到后端，后端不用单独暴露。
+
+### 方式二：手动开启（不用一键脚本，或 Linux 未安装 cloudflared 时）
+
+按下面步骤手动启动隧道后，需要把 `PUBLIC_BASE_URL` 改成临时域名并**重启后端**；演示结束再改回本地地址。
 
 ### 1. 前提：先把本地服务跑起来
 
@@ -1105,11 +1135,12 @@ PUBLIC_BASE_URL="https://random-words-1234.trycloudflare.com"
 
 把地址换成第 3 步实际拿到的域名，然后**重启后端**。之后管理端拿到的宣传页链接、签到二维码都会指向隧道地址。演示结束记得改回本地地址并重启后端。
 
-### 5. 常见问题
+### 常见问题（两种方式通用）
 
 - **cloudflared 日志出现 `quick tunnel provisioning failed with status 429`**：这是 Cloudflare 对临时隧道创建频率的限流（同一公网 IP 短时间内创建过多）。不要连续重试，频繁重试会延长限流时间；一般等待 30–60 分钟后再试，或更换网络（如手机热点）后重试。需要长期稳定地址请改用命名隧道。
 - **打开隧道地址提示 `Blocked request. This host is not allowed.`**：确认 `vite.config.js` 的 `allowedHosts` 包含 `.trycloudflare.com`，并重启 `npm run dev`。
-- **二维码扫出来还是局域网地址**：`.env` 里的 `PUBLIC_BASE_URL` 没改，或者后端没重启。
+- **二维码扫出来还是局域网地址**：用「方式二」手动启动时，`.env` 的 `PUBLIC_BASE_URL` 没改或后端没重启；用「方式一」一键脚本会自动覆盖，无需手动改。
+- **隧道窗口一闪而过 / 没有出现公网地址**：查看项目根目录 `.tunnel.log`；脚本在超时后会自动降级为本地启动，不会阻断前后端。
 - **不想每次改地址**：临时隧道域名每次启动都变。如果经常演示，可以改用 Cloudflare 命名隧道（需要账号和域名），或 frp/ngrok 的固定域名方案。
 - **想演示打包后的版本**：先 `npm run build`，再 `npm run preview`（端口 4173），然后把隧道指向 `http://localhost:4173`。`preview` 同样配置了 `allowedHosts` 和 API 代理。
 
