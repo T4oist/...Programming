@@ -189,9 +189,11 @@ if ($wantTunnel) {
     }
     if ($cloudflared) {
         Write-Host '[TUNNEL] Starting Cloudflare quick tunnel to frontend 5173 ...' -ForegroundColor Cyan
-        $tunnel = Start-CloudflaredTunnel -CloudflaredPath $cloudflared -LogPath $tunnelLog
-        $publicUrl = $tunnel.Url
-        $tunnelProc = $tunnel.Process
+        # NOTE: do NOT name this $tunnel - variable names are case-insensitive and
+        # would collide with the [switch]$Tunnel script parameter (type-constrained).
+        $tunnelInfo = Start-CloudflaredTunnel -CloudflaredPath $cloudflared -LogPath $tunnelLog
+        $publicUrl = $tunnelInfo.Url
+        $tunnelProc = $tunnelInfo.Process
     } else {
         Write-Host '[WARN] cloudflared is not available; continuing without a public tunnel.' -ForegroundColor Yellow
     }
